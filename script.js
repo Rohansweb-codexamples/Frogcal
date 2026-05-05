@@ -1,14 +1,28 @@
 let display = document.getElementById('display');
-let displayValue = '';
+let displayValue = '0';
+let shouldResetDisplay = false;
 
 function appendNumber(num) {
-    displayValue += num;
+    if (shouldResetDisplay) {
+        displayValue = num;
+        shouldResetDisplay = false;
+    } else {
+        // Prevent leading zeros
+        if (displayValue === '0' && num !== '.') {
+            displayValue = num;
+        } else if (num === '.' && displayValue.includes('.')) {
+            return; // Prevent multiple decimal points
+        } else {
+            displayValue += num;
+        }
+    }
     updateDisplay();
 }
 
 function appendOperator(op) {
+    shouldResetDisplay = true;
     // Prevent multiple operators in a row
-    if (displayValue === '' || displayValue.slice(-1) === '+' || displayValue.slice(-1) === '-' || displayValue.slice(-1) === '−' || displayValue.slice(-1) === '×' || displayValue.slice(-1) === '/') {
+    if (displayValue === '' || /[+\-×÷−]$/.test(displayValue)) {
         return;
     }
     displayValue += op;
@@ -16,17 +30,22 @@ function appendOperator(op) {
 }
 
 function clearDisplay() {
-    displayValue = '';
+    displayValue = '0';
+    shouldResetDisplay = false;
     updateDisplay();
 }
 
 function deleteLast() {
-    displayValue = displayValue.slice(0, -1);
+    if (displayValue.length > 1) {
+        displayValue = displayValue.slice(0, -1);
+    } else {
+        displayValue = '0';
+    }
     updateDisplay();
 }
 
 function calculate() {
-    if (displayValue === '') {
+    if (displayValue === '' || /[+\-×÷−]$/.test(displayValue)) {
         return;
     }
 
@@ -35,18 +54,22 @@ function calculate() {
         let expression = displayValue
             .replace(/−/g, '-')
             .replace(/×/g, '*')
+            .replace(/÷/g, '/')
             .replace(/,/g, '.');
         
-        let result = eval(expression);
+        // Use Function instead of eval for slightly better security
+        let result = Function('"use strict"; return (' + expression + ')')();
         
         // Round to avoid floating point errors
         result = Math.round(result * 100000000) / 100000000;
         
         displayValue = result.toString();
+        shouldResetDisplay = true;
         updateDisplay();
     } catch (error) {
-        display.value = '🐸 Error';
-        displayValue = '';
+        display.value = 'Error';
+        displayValue = '0';
+        shouldResetDisplay = true;
         setTimeout(() => {
             updateDisplay();
         }, 1500);
