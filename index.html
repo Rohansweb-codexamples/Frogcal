@@ -3,7 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FrogCal - Calculator</title>
+    <meta name="theme-color" content="#1b5e20">
+    <title>FrogCal - Professional Calculator</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>🐸</text></svg>">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,10 +13,14 @@
         <div class="header">
             <span class="frog-emoji">🐸</span>
             <h1>FrogCal</h1>
+            <p class="subtitle">Advanced Calculator</p>
         </div>
         
         <div class="calculator">
-            <input type="text" id="display" class="display" readonly>
+            <div class="display-container">
+                <div class="display-label">Result</div>
+                <input type="text" id="display" class="display" readonly value="0">
+            </div>
             
             <div class="buttons">
                 <button class="btn btn-clear" onclick="clearDisplay()">C</button>
@@ -43,7 +49,7 @@
         </div>
         
         <div class="footer">
-            <p>Hop into calculations! 🐸</p>
+            Professional Frog Calculator 🐸
         </div>
     </div>
 
